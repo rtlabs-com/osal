@@ -1,0 +1,18 @@
+# Zephyr Kconfig for the osal Zephyr backend. Loaded by the Zephyr
+# module glue that adds osal to a Zephyr build.
+
+menuconfig OSAL
+	bool "rt-labs OSAL"
+	select EVENTS
+	select DYNAMIC_THREAD
+	select DYNAMIC_THREAD_ALLOC
+	select THREAD_STACK_INFO
+	select THREAD_NAME
+	help
+	  Build the rt-labs OS abstraction layer (osal) with its Zephyr
+	  backend.
+
+	  The selected options are hard requirements of the backend. The
+	  application sets CONFIG_HEAP_MEM_POOL_SIZE, because the heap
+	  needed depends on how many threads, mailboxes and other objects
+	  it creates. See src/zephyr/README.md.
