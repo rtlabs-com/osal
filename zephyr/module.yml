@@ -1,0 +1,4 @@
+name: osal
+build:
+  cmake: zephyr
+  kconfig: src/zephyr/Kconfig
