@@ -14,7 +14,7 @@
 #*******************************************************************/
 find_package(Threads)
 
-add_subdirectory(src/linux)
+add_subdirectory(src/posix)
 
 if (BUILD_TESTING)
   set(GOOGLE_TEST_INDIVIDUAL TRUE)

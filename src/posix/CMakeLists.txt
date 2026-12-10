@@ -36,6 +36,7 @@ endif()
 target_sources(${_osal_sys}
   PRIVATE
   osal.c
+  osal_linux.c
   osal_log.c
   )
 
