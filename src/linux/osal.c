@@ -117,6 +117,17 @@ void os_mutex_destroy (os_mutex_t * mutex)
    free (mutex);
 }
 
+/* Compute absolute CLOCK_MONOTONIC deadline ms milliseconds from now */
+static void os_deadline_from_ms (uint32_t ms, struct timespec * deadline)
+{
+   uint64_t nsec = (uint64_t)ms * 1000 * 1000;
+
+   clock_gettime (CLOCK_MONOTONIC, deadline);
+   nsec += deadline->tv_nsec;
+   deadline->tv_sec += nsec / NSECS_PER_SEC;
+   deadline->tv_nsec = nsec % NSECS_PER_SEC;
+}
+
 os_sem_t * os_sem_create (size_t count)
 {
    os_sem_t * sem;
@@ -140,17 +151,12 @@ os_sem_t * os_sem_create (size_t count)
 bool os_sem_wait (os_sem_t * sem, uint32_t time)
 {
    struct timespec ts;
-   int error     = 0;
-   uint64_t nsec = (uint64_t)time * 1000 * 1000;
+   int error = 0;
 
-   clock_gettime (CLOCK_MONOTONIC, &ts);
-   nsec += ts.tv_nsec;
-   if (nsec > NSECS_PER_SEC)
+   if (time != OS_WAIT_FOREVER)
    {
-      ts.tv_sec += nsec / NSECS_PER_SEC;
-      nsec %= NSECS_PER_SEC;
+      os_deadline_from_ms (time, &ts);
    }
-   ts.tv_nsec = nsec;
 
    pthread_mutex_lock (&sem->mutex);
    while (sem->count == 0)
@@ -267,16 +273,11 @@ os_event_t * os_event_create (void)
 bool os_event_wait (os_event_t * event, uint32_t mask, uint32_t * value, uint32_t time)
 {
    struct timespec ts;
-   int error     = 0;
-   uint64_t nsec = (uint64_t)time * 1000 * 1000;
+   int error = 0;
 
    if (time != OS_WAIT_FOREVER)
    {
-      clock_gettime (CLOCK_MONOTONIC, &ts);
-      nsec += ts.tv_nsec;
-
-      ts.tv_sec += nsec / NSECS_PER_SEC;
-      ts.tv_nsec = nsec % NSECS_PER_SEC;
+      os_deadline_from_ms (time, &ts);
    }
 
    pthread_mutex_lock (&event->mutex);
@@ -354,16 +355,11 @@ os_mbox_t * os_mbox_create (size_t size)
 bool os_mbox_fetch (os_mbox_t * mbox, void ** msg, uint32_t time)
 {
    struct timespec ts;
-   int error     = 0;
-   uint64_t nsec = (uint64_t)time * 1000 * 1000;
+   int error = 0;
 
    if (time != OS_WAIT_FOREVER)
    {
-      clock_gettime (CLOCK_MONOTONIC, &ts);
-      nsec += ts.tv_nsec;
-
-      ts.tv_sec += nsec / NSECS_PER_SEC;
-      ts.tv_nsec = nsec % NSECS_PER_SEC;
+      os_deadline_from_ms (time, &ts);
    }
 
    pthread_mutex_lock (&mbox->mutex);
@@ -402,16 +398,11 @@ timeout:
 bool os_mbox_post (os_mbox_t * mbox, void * msg, uint32_t time)
 {
    struct timespec ts;
-   int error     = 0;
-   uint64_t nsec = (uint64_t)time * 1000 * 1000;
+   int error = 0;
 
    if (time != OS_WAIT_FOREVER)
    {
-      clock_gettime (CLOCK_MONOTONIC, &ts);
-      nsec += ts.tv_nsec;
-
-      ts.tv_sec += nsec / NSECS_PER_SEC;
-      ts.tv_nsec = nsec % NSECS_PER_SEC;
+      os_deadline_from_ms (time, &ts);
    }
 
    pthread_mutex_lock (&mbox->mutex);
