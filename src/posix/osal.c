@@ -52,7 +52,10 @@ os_mutex_t * os_mutex_create (void)
    mutex = malloc (sizeof (os_mutex_t));
    CC_ASSERT (mutex != NULL);
 
+#if !defined(__APPLE__)
+   /* macOS accepts PTHREAD_PRIO_INHERIT but does not advertise it */
    CC_STATIC_ASSERT (_POSIX_THREAD_PRIO_INHERIT > 0);
+#endif
    pthread_mutexattr_init (&mattr);
    pthread_mutexattr_setprotocol (&mattr, PTHREAD_PRIO_INHERIT);
    pthread_mutexattr_settype (&mattr, PTHREAD_MUTEX_RECURSIVE);
