@@ -21,6 +21,8 @@ extern "C" {
 #endif
 
 #include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 #define CC_PACKED_BEGIN __pragma (pack (push, 1))
 #define CC_PACKED_END   __pragma (pack (pop))
@@ -62,7 +64,18 @@ static uint8_t __inline cc_ctz (uint32_t x)
 
 #define __builtin_ctz(x) cc_ctz (x)
 
-#define CC_ASSERT(exp)        assert (exp)
+/* Unlike assert(), CC_ASSERT is not disabled by NDEBUG */
+__declspec (noreturn) static void __inline cc_assert_fail (
+   const char * exp,
+   const char * file,
+   int line)
+{
+   fprintf (stderr, "%s:%d: Assertion `%s' failed.\n", file, line, exp);
+   abort();
+}
+
+#define CC_ASSERT(exp)                                                         \
+   ((exp) ? (void)0 : cc_assert_fail (#exp, __FILE__, __LINE__))
 #define CC_STATIC_ASSERT(exp) static_assert ((exp), "")
 
 #ifdef __cplusplus

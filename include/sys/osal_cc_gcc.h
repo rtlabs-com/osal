@@ -21,6 +21,8 @@ extern "C" {
 #endif
 
 #include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 #ifndef __has_feature
   #define __has_feature(x) 0
@@ -31,9 +33,14 @@ extern "C" {
 #define CLANG_ANALYZER_NORETURN
 #endif
 
-static inline void cc_assert (int exp) CLANG_ANALYZER_NORETURN
+/* Unlike assert(), CC_ASSERT is not disabled by NDEBUG */
+__attribute__ ((noreturn)) static inline void cc_assert_fail (
+   const char * exp,
+   const char * file,
+   int line) CLANG_ANALYZER_NORETURN
 {
-   assert (exp); // LCOV_EXCL_LINE
+   fprintf (stderr, "%s:%d: Assertion `%s' failed.\n", file, line, exp); // LCOV_EXCL_LINE
+   abort(); // LCOV_EXCL_LINE
 }
 
 #define CC_PACKED_BEGIN
@@ -81,7 +88,8 @@ static inline void cc_assert (int exp) CLANG_ANALYZER_NORETURN
 #define CC_ATOMIC_SET32(p, v) __atomic_store_n ((p), (v), __ATOMIC_SEQ_CST)
 #define CC_ATOMIC_SET64(p, v) __atomic_store_n ((p), (v), __ATOMIC_SEQ_CST)
 
-#define CC_ASSERT(exp) cc_assert (exp)
+#define CC_ASSERT(exp)                                                         \
+   ((exp) ? (void)0 : cc_assert_fail (#exp, __FILE__, __LINE__))
 
 #ifdef __cplusplus
 #define CC_STATIC_ASSERT(exp) static_assert (exp, "")
