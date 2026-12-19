@@ -20,33 +20,39 @@
 extern "C" {
 #endif
 
+#include "osal.h"
+
 #include <pthread.h>
 #include <time.h>
 #include <stdint.h>
 
-typedef struct os_thread {
+#if defined(__APPLE__)
+#include <dispatch/dispatch.h>
+#endif
+
+struct os_thread {
    pthread_t thread;
-} os_thread_t;
+};
 
-typedef struct os_mutex {
+struct os_mutex {
    pthread_mutex_t mutex;
-} os_mutex_t;
+};
 
-typedef struct os_sem
+struct os_sem
 {
    pthread_cond_t cond;
    pthread_mutex_t mutex;
    size_t count;
-} os_sem_t;
+};
 
-typedef struct os_event
+struct os_event
 {
    pthread_cond_t cond;
    pthread_mutex_t mutex;
    uint32_t flags;
-} os_event_t;
+};
 
-typedef struct os_mbox
+struct os_mbox
 {
    pthread_cond_t cond;
    pthread_mutex_t mutex;
@@ -55,21 +61,24 @@ typedef struct os_mbox
    size_t count;
    size_t size;
    void * msg[];
-} os_mbox_t;
+};
 
-typedef struct os_timer
+struct os_timer
 {
+#if defined(__APPLE__)
+   dispatch_queue_t queue;
+   dispatch_source_t source;
+#else
    timer_t timerid;
    os_thread_t * thread;
    pid_t thread_id;
    bool exit;
+#endif
    void (*fn) (struct os_timer *, void * arg);
    void * arg;
    uint32_t us;
    bool oneshot;
-} os_timer_t;
-
-typedef uint64_t os_tick_t;
+};
 
 #ifdef __cplusplus
 }

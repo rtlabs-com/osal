@@ -15,11 +15,20 @@
 
 find_package(Threads)
 
-option (USE_SCHED_FIFO
-  "Use SCHED_FIFO policy. May require extra privileges to run"
-  OFF)
+if (APPLE)
+  set(_osal_sys osal-darwin)
+  set(_osal_backend osal_darwin.c)
+  set(_osal_sys_libs)
+else()
+  option (USE_SCHED_FIFO
+    "Use SCHED_FIFO policy. May require extra privileges to run"
+    OFF)
 
-set(_osal_sys osal-linux)
+  set(_osal_sys osal-linux)
+  set(_osal_backend osal_linux.c)
+  set(_osal_sys_libs rt)
+endif()
+
 add_library(${_osal_sys})
 
 target_compile_features(${_osal_sys}
@@ -36,6 +45,7 @@ endif()
 target_sources(${_osal_sys}
   PRIVATE
   osal.c
+  ${_osal_backend}
   osal_log.c
   )
 
@@ -56,7 +66,7 @@ target_link_libraries(${_osal_sys}
   PUBLIC
   osal-interface
   Threads::Threads
-  rt
+  ${_osal_sys_libs}
   )
 
 install(
